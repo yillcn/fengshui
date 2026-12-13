@@ -6,7 +6,7 @@
 //   · 代价 = 改完代码后，手机上要打开两次才能看到新版（可以接受）
 //
 // 升级版本号（v3 → v4）会让浏览器重新预缓存，所以每次发版我会顺手改。
-const CACHE = 'fengshui-v6';
+const CACHE = 'fengshui-v8';
 
 const ASSETS = [
   './',
