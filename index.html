@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小颖风水查询">
+<meta name="theme-color" content="#120d0a">
+<title>小颖自用风水综合查询</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <h1>小颖自用风水综合查询</h1>
+</header>
+
+<main id="app">
+
+  <!-- 主家 -->
+  <section class="card">
+    <label class="row">
+      <span class="lbl">主家姓名：</span>
+      <input id="ownerName" type="text" placeholder="福主" autocomplete="off">
+    </label>
+  </section>
+
+  <!-- 年庚推年份：输入年柱（如「甲子」），反查 1941 至今的对应年份 -->
+  <section class="card">
+    <div class="row">
+      <span class="lbl">年庚推年份：</span>
+      <input id="yearGanZhi" type="text" class="grow" placeholder="如 甲子" maxlength="2" autocomplete="off">
+      <button id="btnYearSearch" class="btn">推年份</button>
+      <button id="btnYearClear" class="btn" disabled>清空</button>
+    </div>
+    <ul id="yearResults" class="results"></ul>
+  </section>
+
+  <!-- 模式 -->
+  <section class="card">
+    <div class="seg" id="modeSeg" role="tablist">
+      <button class="seg-btn active" data-mode="solar">阳历查询</button>
+      <button class="seg-btn" data-mode="lunar">农历查询</button>
+      <button class="seg-btn" data-mode="hour">选择小时</button>
+      <button class="seg-btn" data-mode="today">回到今天</button>
+    </div>
+  </section>
+
+  <!-- 日期 -->
+  <section class="card">
+    <div class="pickers">
+      <div class="pick"><label>年</label><select id="selYear"></select></div>
+      <div class="pick"><label>月</label><select id="selMonth"></select></div>
+      <div class="pick"><label>日</label><select id="selDay"></select></div>
+      <div class="pick"><label>时</label><select id="selHour"></select></div>
+    </div>
+    <div class="tip" id="dayTip">注意：23 点属农历次日</div>
+  </section>
+
+  <!-- 当前 -->
+  <section class="card">
+    <div class="cur">
+      <span class="lbl">当前：</span>
+      <div class="cur-lines">
+        <div id="lineSolar"></div>
+        <div id="lineLunar"></div>
+      </div>
+    </div>
+    <pre id="siZhu" class="panel"></pre>
+    <div class="pengzu">
+      <span class="lbl">彭祖百忌：</span>
+      <pre id="pengZu" class="panel tight"></pre>
+    </div>
+  </section>
+
+  <!-- 节气表：从今天起 365 天内的节气 -->
+  <section class="card">
+    <div class="row wrap">
+      <span class="lbl">节气表：</span>
+      <button id="btnJieQi" class="btn">显示节气表</button>
+    </div>
+    <div id="jieQiWrap" class="table-wrap" hidden>
+      <table id="jieQiTable">
+        <thead>
+          <tr><th>日期</th><th>节气</th><th>日期</th><th>节气</th><th>日期</th><th>节气</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 分针 -->
+  <section class="card">
+    <div class="row">
+      <span class="lbl">分针：</span>
+      <select id="selFenzhen" class="grow"></select>
+    </div>
+    <div id="fenzhenNote" class="note-box"></div>
+  </section>
+
+  <!-- 临时添加：把当前日子的四柱/五行/纳音/生肖逐条加进对照表，同时累积福主年庚 -->
+  <section class="card">
+    <div class="row wrap">
+      <span class="lbl">福主年庚参照：</span>
+      <button id="btnAddTemp" class="btn">临时添加</button>
+      <button id="btnClearTemp" class="btn" disabled>清空临时</button>
+    </div>
+    <div class="tip">把当前日子的四柱、五行、纳音、生肖加进下表，作为福主年庚参照。</div>
+    <div id="tempWrap" class="table-wrap" hidden>
+      <table id="tempTable">
+        <thead>
+          <tr><th>年</th><th>月</th><th>日</th><th>时</th><th>生肖 / 五行</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 搜索 -->
+  <section class="card">
+    <div class="row">
+      <span class="lbl">事项：</span>
+      <select id="selMatter" class="grow"></select>
+    </div>
+
+    <div class="row wrap">
+      <span class="lbl">搜索范围：</span>
+      <div class="seg small" id="rangeSeg">
+        <button class="seg-btn active" data-range="month">一个月</button>
+        <button class="seg-btn" data-range="half">半年内</button>
+        <button class="seg-btn" data-range="year">一年内</button>
+      </div>
+    </div>
+
+    <div class="row wrap">
+      <div class="seg small" id="precSeg">
+        <button class="seg-btn" data-prec="exact">精准</button>
+        <button class="seg-btn active" data-prec="rough">大概</button>
+      </div>
+      <button id="btnSearch" class="btn primary">搜索日子</button>
+      <button id="btnClearResults" class="btn" disabled>清空记录</button>
+    </div>
+    <div id="precHint" class="tip"></div>
+
+    <div id="summary" class="summary"></div>
+    <ul id="results" class="results"></ul>
+  </section>
+
+  <!-- 生成日子文本：输出完整日课单 -->
+  <section class="card">
+    <div class="row wrap">
+      <span class="lbl">类型：</span>
+      <select id="selType" class="grow"></select>
+      <span class="lbl">事项：</span>
+      <select id="selMatter2" class="grow"></select>
+    </div>
+    <div class="row wrap">
+      <button id="btnGenText" class="btn primary">生成日子文本</button>
+      <button id="btnClearText" class="btn" disabled>清空日子文本</button>
+    </div>
+    <pre id="dayText" class="panel" hidden></pre>
+  </section>
+
+</main>
+
+<!-- 日期 / 小时选择弹窗（对应原版的滚轮选择器） -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">选择日期</h3>
+      <button id="modalClose" class="modal-x" aria-label="关闭">×</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="modal-actions">
+      <button id="modalCancel" class="btn">取消</button>
+      <button id="modalOk" class="btn primary">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 全部传统脚本，按顺序加载；不用 ES module，保证 iOS WKWebView 在 file:// 下也能跑 -->
+<script src="vendor/lunar.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/core.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
